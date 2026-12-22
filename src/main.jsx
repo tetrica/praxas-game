@@ -122,31 +122,58 @@ function AudioIcon({ muted }) {
     </svg>
   )
 }
+const controls = [
+  ['left', 'Esquerda', 'M15 5 8 12l7 7'],
+  ['right', 'Direita', 'M9 5l7 7-7 7'],
+  ['down', 'Ataque para baixo', 'M5 6l7 7 7-7M5 13l7 7 7-7'],
+  ['dash', 'Arrancada, turbo ou chute', 'M14 2 4 14h7l-1 8 10-12h-7z'],
+  ['jump', 'Pular', 'M5 11l7-7 7 7M12 5v15'],
+]
 function Touch({ g }) {
+  const fingers = useRef(new Map())
+  const change = (id, button) => {
+    const active = fingers.current
+    const previous = active.get(id)
+    if (button === previous) return
+    active.delete(id)
+    if (previous && !Array.from(active.values()).includes(previous)) {
+      g.held.delete(previous.dataset.control)
+      delete previous.dataset.pressed
+    }
+    if (!button) return
+    active.set(id, button)
+    button.dataset.pressed = 'true'
+    g.pressed.add(button.dataset.control)
+    g.held.add(button.dataset.control)
+  }
+  const slide = (event) => {
+    // Let the movement thumb cross the gap without releasing the other thumb's action.
+    if (!fingers.current.has(event.pointerId)) return
+    const target = document.elementFromPoint(event.clientX, event.clientY)
+    if (target?.dataset.control === 'left' || target?.dataset.control === 'right') {
+      change(event.pointerId, target)
+    }
+  }
   return (
-    <div className="touch">
-      {[
-        ['left', '◀'],
-        ['right', '▶'],
-        ['down', '↓'],
-        ['dash', 'ϟ'],
-        ['jump', '↑'],
-      ].map(([key, label]) => (
+    <div className="touch" onContextMenu={(e) => e.preventDefault()}>
+      {controls.map(([key, label, path]) => (
         <button
           type="button"
           key={key}
+          data-control={key}
+          aria-label={label}
           className={`round ${key}`}
           onPointerDown={(e) => {
             e.preventDefault()
             e.currentTarget.setPointerCapture(e.pointerId)
-            g.pressed.add(key)
-            g.held.add(key)
+            change(e.pointerId, e.currentTarget)
           }}
-          onLostPointerCapture={() => {
-            g.held.delete(key)
-          }}
+          onPointerMove={key === 'left' || key === 'right' ? slide : undefined}
+          onLostPointerCapture={(e) => change(e.pointerId)}
         >
-          {label}
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill={key === 'dash' ? 'currentColor' : 'none'}>
+            <path d={path} stroke="currentColor" strokeWidth={key === 'dash' ? 1.8 : 3.3} strokeLinejoin="round" />
+          </svg>
         </button>
       ))}
     </div>

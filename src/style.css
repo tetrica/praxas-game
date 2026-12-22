@@ -590,35 +590,81 @@ dd {
   text-shadow: 0 3px #000;
 }
 .touch {
+  --pad: clamp(52px, min(16.4vw, 17.5vmin), 88px);
+  --gap: clamp(16px, min(5.1vw, 6.2vmin), 32px);
+  --jump: calc(var(--pad) * 1.16);
   display: none;
-  bottom: max(4vh, env(safe-area-inset-bottom));
-  left: 3%;
-  right: 3%;
-  gap: 10px;
+  align-items: flex-end;
+  bottom: calc(env(safe-area-inset-bottom) + clamp(16px, 5.4vmin, 40px));
+  left: calc(env(safe-area-inset-left) + 4vw);
+  right: calc(env(safe-area-inset-right) + 4vw);
+  gap: var(--gap);
   pointer-events: none;
 }
 .touch button {
   pointer-events: auto;
-  width: clamp(47px, 10.4vmin, 86px);
-  background: #0b1012df;
-  font-size: 1.5em;
+  flex: none;
+  width: var(--pad);
+  height: var(--pad);
+  background: #090e12cc;
+  border: 2px solid #f8fbff8a;
+  border-radius: 22%;
+  box-shadow: 0 3px 0 #03070a99;
+  -webkit-touch-callout: none;
 }
-.down {
-  margin-left: auto;
+.touch svg {
+  width: 52%;
+  pointer-events: none;
 }
 .touch .dash {
+  margin-left: auto;
+  border-color: var(--ice);
   color: var(--ice);
 }
 .touch .jump {
+  width: var(--jump);
+  height: var(--jump);
   background: var(--ice);
   color: #070a0c;
+  border-color: #bbffff;
 }
-@media (pointer: coarse), (max-width: 740px) {
+.touch .down {
+  position: absolute;
+  bottom: calc(var(--jump) + var(--gap));
+  right: calc((var(--jump) - var(--pad)) / 2);
+  width: var(--pad);
+  height: calc(var(--pad) * .9);
+}
+.touch button[data-pressed] {
+  background: white;
+  color: var(--black);
+  transform: scale(.93);
+  box-shadow: 0 0 16px #39eeff85;
+}
+@media (any-pointer: coarse), (max-width: 740px) {
   .touch {
     display: flex;
   }
   .combo {
-    bottom: 20%;
+    bottom: calc(env(safe-area-inset-bottom) + clamp(86px, 27vmin, 150px));
+    pointer-events: none;
+  }
+  nav {
+    gap: 14px;
+    right: calc(env(safe-area-inset-right) + 4vw);
+  }
+  nav .round {
+    width: 46px;
+  }
+}
+@media (orientation: landscape) and (any-pointer: coarse), (orientation: landscape) and (max-width: 740px) {
+  .combo {
+    bottom: auto;
+    top: calc(5% + 66px);
+    font-size: clamp(12px, 2.7vmin, 18px);
+  }
+  .touch button:not([data-pressed]) {
+    opacity: .8;
   }
 }
 @media (max-aspect-ratio: 11/10) {
@@ -726,8 +772,7 @@ dd {
     width: 51vw;
   }
   nav {
-    top: 3%;
-    right: 4%;
+    top: max(3%, env(safe-area-inset-top));
   }
   .round {
     width: 37px;
